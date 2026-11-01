@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/plant_model.dart';
 import '../models/scan_history_model.dart';
 import '../theme/app_colors.dart';
+import 'plant_network_image.dart';
 import 'status_badge.dart';
 
 /// 2-Column Grid Card for Plant Guides Screen (Page 13)
@@ -53,21 +54,14 @@ class PlantGridCard extends StatelessWidget {
                 ],
               ),
               child: ClipOval(
-                child: plant.image.isNotEmpty
-                    ? Image.asset(
-                        plant.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Icon(
-                          plant.icon,
-                          size: 28,
-                          color: plant.accentColor,
-                        ),
-                      )
-                    : Icon(
-                        plant.icon,
-                        size: 28,
-                        color: plant.accentColor,
-                      ),
+                child: PlantNetworkImage(
+                  plantName: plant.name,
+                  scientificName: plant.scientificName,
+                  assetFallback: plant.image,
+                  iconFallback: plant.icon,
+                  iconColor: plant.accentColor,
+                  iconSize: 28,
+                ),
               ),
             ),
 
@@ -142,17 +136,14 @@ class PopularPlantCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: ClipOval(
-                child: plant.image.isNotEmpty
-                    ? Image.asset(
-                        plant.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Icon(
-                          plant.icon,
-                          color: plant.accentColor,
-                          size: 24,
-                        ),
-                      )
-                    : Icon(plant.icon, color: plant.accentColor, size: 24),
+                child: PlantNetworkImage(
+                  plantName: plant.name,
+                  scientificName: plant.scientificName,
+                  assetFallback: plant.image,
+                  iconFallback: plant.icon,
+                  iconColor: plant.accentColor,
+                  iconSize: 24,
+                ),
               ),
             ),
             Column(
@@ -238,17 +229,24 @@ class ScanHistoryCard extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: ClipOval(
-            child: item.image.isNotEmpty
-                ? Image.asset(
-                    item.image,
+            child: item.imageBytes != null
+                ? Image.memory(
+                    item.imageBytes!,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      item.icon,
-                      color: iconColor,
-                      size: 24,
-                    ),
+                    width: 44,
+                    height: 44,
                   )
-                : Icon(item.icon, color: iconColor, size: 24),
+                : item.image.isNotEmpty
+                    ? Image.asset(
+                        item.image,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          item.icon,
+                          color: iconColor,
+                          size: 24,
+                        ),
+                      )
+                    : Icon(item.icon, color: iconColor, size: 24),
           ),
         ),
         title: Text(
