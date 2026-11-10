@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/scan_history_model.dart';
 import '../data/plant_data.dart';
+import '../services/scan_history_service.dart';
 import '../widgets/plant_card.dart';
 import 'page10_healthy_result_screen.dart';
 import 'page11_disease_result_screen.dart';
@@ -16,12 +17,26 @@ class Page18ScanHistoryScreen extends StatefulWidget {
 
 class _Page18ScanHistoryScreenState extends State<Page18ScanHistoryScreen> {
   String _selectedFilter = 'All';
+  List<ScanHistoryModel> _allHistory = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    final history = await ScanHistoryService.getHistory();
+    if (mounted) {
+      setState(() => _allHistory = history);
+    }
+  }
 
   List<ScanHistoryModel> get _filteredHistory {
     if (_selectedFilter == 'All') {
-      return PlantData.scanHistory;
+      return _allHistory;
     }
-    return PlantData.scanHistory
+    return _allHistory
         .where((item) => item.status.toLowerCase() == _selectedFilter.toLowerCase())
         .toList();
   }
@@ -142,7 +157,14 @@ class _Page18ScanHistoryScreenState extends State<Page18ScanHistoryScreen> {
                               MaterialPageRoute(
                                 builder: (context) => Page10HealthyResultScreen(
                                   plantName: item.plantName,
+                                  scientificName: item.scientificName,
                                   confidence: item.confidence,
+                                  imageBytes: item.imageBytes,
+                                  watering: item.watering,
+                                  sunlight: item.sunlight,
+                                  temperature: item.temperature,
+                                  humidity: item.humidity,
+                                  description: item.description,
                                 ),
                               ),
                             );
@@ -152,10 +174,18 @@ class _Page18ScanHistoryScreenState extends State<Page18ScanHistoryScreen> {
                               MaterialPageRoute(
                                 builder: (context) => Page11DiseaseResultScreen(
                                   plantName: item.plantName,
+                                  scientificName: item.scientificName,
                                   diseaseName: item.diseaseName.isNotEmpty
                                       ? item.diseaseName
                                       : 'Black Spot (Diplocarpon rosae)',
                                   confidence: item.confidence,
+                                  imageBytes: item.imageBytes,
+                                  description: item.description,
+                                  treatments: item.treatments,
+                                  watering: item.watering,
+                                  sunlight: item.sunlight,
+                                  temperature: item.temperature,
+                                  humidity: item.humidity,
                                 ),
                               ),
                             );

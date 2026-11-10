@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../resources/images.dart';
-import '../resources/text.dart';
+import '../services/auth_service.dart';
+import '../services/scan_history_service.dart';
 import 'page16_edit_profile_screen.dart';
 import 'page18_scan_history_screen.dart';
 import 'page19_help_support_screen.dart';
 import 'page03_login_screen.dart';
 
-/// Page 15: Profile Screen
+/// Page 15: Profile Screen — data loaded from AuthService (SharedPreferences)
 class Page15ProfileScreen extends StatefulWidget {
   final bool isTabScreen;
 
@@ -21,24 +21,68 @@ class Page15ProfileScreen extends StatefulWidget {
 }
 
 class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
-  String _userName = profileName;
-  String _userEmail = profileEmail;
+  String _userName = '';
+  String _userEmail = '';
+  int _totalScans = 0;
+  int _healthyScans = 0;
+  int _diseaseScans = 0;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+    ScanHistoryService.historyVersion.addListener(_loadUserData);
+  }
+
+  @override
+  void dispose() {
+    ScanHistoryService.historyVersion.removeListener(_loadUserData);
+    super.dispose();
+  }
+
+  Future<void> _loadUserData() async {
+    final name = await AuthService.getName();
+    final email = await AuthService.getEmail();
+    final history = await ScanHistoryService.getHistory();
+    final healthy = history.where((e) => e.status.toLowerCase() == 'healthy').length;
+    final disease = history.length - healthy;
+
+    if (mounted) {
+      setState(() {
+        _userName = name.isNotEmpty ? name : 'User';
+        _userEmail = email.isNotEmpty ? email : '';
+        _totalScans = history.length;
+        _healthyScans = healthy;
+        _diseaseScans = disease;
+        _isLoading = false;
+      });
+    }
+  }
+
+  /// Returns initial letter of user name for avatar fallback
+  String get _avatarInitial {
+    if (_userName.isNotEmpty) return _userName[0].toUpperCase();
+    return 'U';
+  }
 
   void _showLogoutDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.bold)),
         content: const Text('Are you sure you want to log out of Plant Doctor AI?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await AuthService.logout();
+              if (!mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) => const Page03LoginScreen()),
@@ -58,6 +102,12 @@ class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -67,7 +117,7 @@ class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
             children: [
               const SizedBox(height: 10),
 
-              // Avatar Circle using userAvatarImg
+              // Avatar Circle
               Container(
                 width: 86,
                 height: 86,
@@ -83,26 +133,20 @@ class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
                     ),
                   ],
                 ),
-                child: ClipOval(
-                  child: Image.asset(
-                    userAvatarImg,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const Center(
-                      child: Text(
-                        'A',
-                        style: TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
+                child: Center(
+                  child: Text(
+                    _avatarInitial,
+                    style: const TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
 
-              // Name & Email
+              // Name & Email from AuthService
               Text(
                 _userName,
                 style: const TextStyle(
@@ -124,11 +168,11 @@ class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
               // 3 Statistics Cards
               Row(
                 children: [
-                  _buildStatBox('24', 'Plants\nScanned', AppColors.primary),
+                  _buildStatBox('$_totalScans', 'Plants\nScanned', AppColors.primary),
                   const SizedBox(width: 10),
-                  _buildStatBox('18', 'Healthy\nPlants', AppColors.healthyGreen),
+                  _buildStatBox('$_healthyScans', 'Healthy\nPlants', AppColors.healthyGreen),
                   const SizedBox(width: 10),
-                  _buildStatBox('6', 'Treated\nDiseases', AppColors.warningOrange),
+                  _buildStatBox('$_diseaseScans', 'Treated\nDiseases', AppColors.warningOrange),
                 ],
               ),
               const SizedBox(height: 24),
@@ -162,10 +206,28 @@ class _Page15ProfileScreenState extends State<Page15ProfileScreen> {
                           ),
                         );
                         if (result != null && result is Map<String, String>) {
-                          setState(() {
-                            _userName = result['name'] ?? _userName;
-                            _userEmail = result['email'] ?? _userEmail;
-                          });
+                          // Update AuthService
+                          final updateError = await AuthService.updateProfile(
+                            name: result['name'] ?? _userName,
+                            email: result['email'] ?? _userEmail,
+                          );
+                          if (updateError != null) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(updateError),
+                                  backgroundColor: AppColors.diseaseRed,
+                                ),
+                              );
+                            }
+                            return;
+                          }
+                          if (mounted) {
+                            setState(() {
+                              _userName = result['name'] ?? _userName;
+                              _userEmail = result['email'] ?? _userEmail;
+                            });
+                          }
                         }
                       },
                     ),

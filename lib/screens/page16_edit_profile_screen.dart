@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../resources/images.dart';
 import '../resources/text.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
@@ -98,19 +97,15 @@ class _Page16EditProfileScreenState extends State<Page16EditProfileScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.primary, width: 2.5),
                       ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          userAvatarImg,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Center(
-                            child: Text(
-                              'A',
-                              style: TextStyle(
-                                fontSize: 38,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                              ),
-                            ),
+                      child: Center(
+                        child: Text(
+                          widget.currentName.trim().isNotEmpty
+                              ? widget.currentName.trim()[0].toUpperCase()
+                              : 'U',
+                          style: const TextStyle(
+                            fontSize: 38,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),

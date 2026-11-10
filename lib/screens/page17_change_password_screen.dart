@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
+import '../services/auth_service.dart';
 
 /// Page 17: Change Password Screen
 class Page17ChangePasswordScreen extends StatefulWidget {
@@ -29,28 +30,45 @@ class _Page17ChangePasswordScreenState extends State<Page17ChangePasswordScreen>
     super.dispose();
   }
 
-  void _handleUpdatePassword() {
-    if (_formKey.currentState?.validate() ?? false) {
-      if (_newPasswordController.text != _confirmPasswordController.text) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('New passwords do not match!'),
-            backgroundColor: AppColors.diseaseRed,
-          ),
-        );
-        return;
-      }
+  Future<void> _handleUpdatePassword() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Password updated successfully!'),
-          backgroundColor: AppColors.primary,
-          duration: Duration(seconds: 2),
+          content: Text('New passwords do not match!'),
+          backgroundColor: AppColors.diseaseRed,
         ),
       );
-
-      Navigator.pop(context);
+      return;
     }
+
+    final error = await AuthService.changePassword(
+      currentPassword: _currentPasswordController.text,
+      newPassword: _newPasswordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: AppColors.diseaseRed,
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Password updated successfully!'),
+        backgroundColor: AppColors.primary,
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    Navigator.pop(context);
   }
 
   @override

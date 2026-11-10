@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/plant_model.dart';
+import '../widgets/plant_network_image.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/stat_grid.dart';
 import '../widgets/custom_button.dart';
@@ -61,30 +62,20 @@ class Page14PlantDetailScreen extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    width: 80,
-                    height: 80,
+                    width: 110,
+                    height: 110,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
                     child: ClipOval(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: plant.image.isNotEmpty
-                            ? Image.asset(
-                                plant.image,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) => Icon(
-                                  plant.icon,
-                                  color: plant.accentColor,
-                                  size: 44,
-                                ),
-                              )
-                            : Icon(
-                                plant.icon,
-                                color: plant.accentColor,
-                                size: 44,
-                              ),
+                      child: PlantNetworkImage(
+                        plantName: plant.name,
+                        scientificName: plant.scientificName,
+                        assetFallback: plant.image,
+                        iconFallback: plant.icon,
+                        iconColor: plant.accentColor,
+                        iconSize: 48,
                       ),
                     ),
                   ),
