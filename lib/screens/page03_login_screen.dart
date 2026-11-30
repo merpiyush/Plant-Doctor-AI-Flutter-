@@ -10,6 +10,7 @@ import 'page02_create_account_screen.dart';
 import 'main_navigation_wrapper.dart';
 
 /// Page 3: Login Screen — validates against locally stored credentials from Register
+/// // This widget provides a login interface where users can enter their email and password to log in. It validates the input against locally stored credentials from the registration process and navigates to the main navigation wrapper upon successful login.
 class Page03LoginScreen extends StatefulWidget {
   const Page03LoginScreen({super.key});
 
