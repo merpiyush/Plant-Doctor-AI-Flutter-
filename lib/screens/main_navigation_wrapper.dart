@@ -6,6 +6,8 @@ import 'page13_plant_guides_screen.dart';
 import 'page15_profile_screen.dart';
 
 /// Main Navigation Container managing the Bottom Navigation Bar
+/// This widget is responsible for managing the state of the bottom navigation bar and switching
+/// between different screens based on the selected tab.
 class MainNavigationWrapper extends StatefulWidget {
   final int initialIndex;
 
