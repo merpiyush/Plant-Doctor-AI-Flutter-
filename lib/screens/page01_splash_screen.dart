@@ -7,6 +7,8 @@ import 'page02_create_account_screen.dart';
 import 'main_navigation_wrapper.dart';
 
 /// Page 1: Splash Screen — auto-routes to home if logged in, else to register
+/// This widget displays a splash screen with the app logo and name, and automatically navigates to the appropriate next screen based on the user's login status after a short delay.
+/// The splash screen also allows users to tap anywhere on the screen to skip the delay and navigate immediately.
 class Page01SplashScreen extends StatefulWidget {
   const Page01SplashScreen({super.key});
 
